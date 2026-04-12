@@ -194,7 +194,10 @@ def cmd_repair(args):
     all_metas = []
     offset = 0
     while offset < total:
-        batch = col.get(limit=batch_size, offset=offset, include=["documents", "metadatas"])
+        # Chroma can return a stale collection handle on very large palaces.
+        # Always resolve by name before each paged read so repair can keep going.
+        current_col = client.get_collection("mempalace_drawers")
+        batch = current_col.get(limit=batch_size, offset=offset, include=["documents", "metadatas"])
         all_ids.extend(batch["ids"])
         all_docs.extend(batch["documents"])
         all_metas.extend(batch["metadatas"])
